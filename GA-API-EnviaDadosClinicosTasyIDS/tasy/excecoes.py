@@ -1,0 +1,2 @@
+class ErroFinalizacaoTasy(Exception):
+    pass

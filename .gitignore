@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+venv/
+.venv/
+Logs/
+credenciais.ini
+email_destinatario.xlsx
+*.txt
+!requirements.txt

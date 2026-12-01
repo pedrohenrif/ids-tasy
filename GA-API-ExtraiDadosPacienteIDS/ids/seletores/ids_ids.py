@@ -1,0 +1,29 @@
+ID_INPUT_USUARIO = "O53_id-inputEl"
+ID_INPUT_SENHA = "O57_id-inputEl"
+ID_BOTAO_ACESSAR = "O5B_id-btnEl"
+ID_BOTAO_CONFIRMAR_ACESSO = "OE0_id-btnEl"
+ID_DATA_ATENDIMENTO = "O416_id-inputEl"
+ID_BOTAO_CARREGAR = "O412_id-btnEl"
+ID_UN_SAUDE = "O434_id-inputEl"
+ID_CHECKBOX_RECEPCIONADOS = "O424_id-inputEl"
+ID_CHECKBOX_AGENDADOS = "O42C_id-boxLabelEl"
+ID_CHECKBOX_NAO_ATENDIDOS = "O420_id-boxLabelEl"
+ID_CHECKBOX_AT_TRIAGEM = "O430_id-innerWrapEl"
+ID_CHECKBOX_ENC_TRIAGEM = "O43A_id-boxLabelEl"
+ID_CHECKBOX_AT_CONSULTAS = "O428_id-innerWrapEl"
+ID_COLUNA_NOME = "gridcolumn-2282-textEl"
+ID_COLUNA_IDADE = "gridcolumn-2280-titleEl"
+ID_INPUT_CNS = "O9CC_id-inputEl"
+ID_INPUT_SEXO = "O9D4_id-inputEl"
+ID_INPUT_TELEFONE = "O9E4_id-inputEl"
+ID_INPUT_TELEFONE_CEL = "O9E8_id-inputEl"
+ID_INPUT_DATA = "O8F6_id-inputEl"
+ID_INPUT_HORA = "O9DC_id-inputEl"
+ID_BOTAO_CANCELAR = "O2D3_id-btnEl"
+
+CHECKBOXES_ATENDIMENTO = (
+    ("Recepcionados", ID_CHECKBOX_RECEPCIONADOS),
+    ("Atendimento triagem", ID_CHECKBOX_AT_TRIAGEM),
+    ("Encaminhamento triagem", ID_CHECKBOX_ENC_TRIAGEM),
+    ("Atendimento consultas", ID_CHECKBOX_AT_CONSULTAS),
+)

@@ -1,0 +1,4 @@
+ID_INPUT_USUARIO = "O53_id-inputEl"
+ID_INPUT_SENHA = "O57_id-inputEl"
+ID_BOTAO_ACESSAR = "O5B_id-btnEl"
+ID_BOTAO_CONFIRMAR_ACESSO = "OE0_id-btnEl"

@@ -1,0 +1,6 @@
+EXTRAIDO = "extraido"
+PRONTO = "pronto"
+GRAVANDO = "gravando"
+GRAVADO_IDS = "gravado_ids"
+FINALIZADO = "finalizado"
+ERRO = "erro"

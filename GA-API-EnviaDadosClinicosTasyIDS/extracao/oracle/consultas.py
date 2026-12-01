@@ -1,0 +1,106 @@
+ESQUEMA = "TASY"
+
+# DS_EVOLUCAO e DS_RECEITA são LONG. O Oracle não deixa os dois na mesma
+# consulta nem junto de JOIN, então o texto é lido à parte.
+
+CONSULTA_ATENDIMENTOS_DO_DIA = f"""
+SELECT ap.nr_atendimento
+FROM {ESQUEMA}.atendimento_paciente ap
+WHERE ap.dt_alta >= TRUNC(SYSDATE)
+  AND ap.dt_alta < TRUNC(SYSDATE) + 1
+"""
+
+CONSULTA_ATENDIMENTO_POR_NUMERO = f"""
+SELECT ap.nr_atendimento
+FROM {ESQUEMA}.atendimento_paciente ap
+WHERE ap.nr_atendimento = :nr_atendimento
+"""
+
+CONSULTA_ATENDIMENTOS_POR_NOME = f"""
+SELECT ap.nr_atendimento
+FROM {ESQUEMA}.atendimento_paciente ap
+JOIN {ESQUEMA}.pessoa_fisica pf
+    ON pf.cd_pessoa_fisica = ap.cd_pessoa_fisica
+WHERE ap.dt_alta >= :inicio
+  AND ap.dt_alta < :fim
+  AND UPPER(TRIM(pf.nm_pessoa_fisica)) = UPPER(TRIM(:nome))
+ORDER BY ap.nr_atendimento
+"""
+
+CONSULTA_PACIENTE_ATENDIMENTO = f"""
+SELECT
+    ap.nr_atendimento,
+    ap.dt_entrada,
+    ap.cd_pessoa_fisica,
+    ap.cd_medico_resp,
+    pf.nm_pessoa_fisica,
+    pf.dt_nascimento,
+    med.nm_pessoa_fisica AS nm_medico
+FROM {ESQUEMA}.atendimento_paciente ap
+JOIN {ESQUEMA}.pessoa_fisica pf
+    ON pf.cd_pessoa_fisica = ap.cd_pessoa_fisica
+LEFT JOIN {ESQUEMA}.pessoa_fisica med
+    ON med.cd_pessoa_fisica = ap.cd_medico_resp
+WHERE ap.nr_atendimento = :nr_atendimento
+"""
+
+CONSULTA_EVOLUCOES_ATENDIMENTO = f"""
+SELECT
+    ev.cd_evolucao,
+    ev.dt_evolucao,
+    ev.cd_especialidade
+FROM {ESQUEMA}.evolucao_paciente ev
+WHERE ev.nr_atendimento = :nr_atendimento
+  AND ev.dt_inativacao IS NULL
+  AND ev.dt_liberacao IS NOT NULL
+ORDER BY ev.dt_evolucao, ev.cd_evolucao
+"""
+
+CONSULTA_TEXTO_EVOLUCAO = f"""
+SELECT ev.ds_evolucao
+FROM {ESQUEMA}.evolucao_paciente ev
+WHERE ev.cd_evolucao = :cd_evolucao
+"""
+
+CONSULTA_RECEITAS_ATENDIMENTO = f"""
+SELECT
+    mr.nr_sequencia,
+    mr.dt_receita
+FROM {ESQUEMA}.med_receita mr
+WHERE mr.nr_atendimento = :nr_atendimento
+  AND mr.dt_inativacao IS NULL
+  AND mr.dt_liberacao IS NOT NULL
+ORDER BY mr.dt_receita, mr.nr_sequencia
+"""
+
+CONSULTA_TEXTO_RECEITA = f"""
+SELECT mr.ds_receita
+FROM {ESQUEMA}.med_receita mr
+WHERE mr.nr_sequencia = :nr_sequencia
+"""
+
+CONSULTA_ENCAMINHAMENTOS_ATENDIMENTO = f"""
+SELECT
+    ae.nr_sequencia,
+    ae.cd_especialidade,
+    ae.ds_justificativa,
+    ae.cd_cid,
+    ae.dt_liberacao
+FROM {ESQUEMA}.atend_encaminhamento ae
+WHERE ae.nr_atendimento = :nr_atendimento
+  AND ae.dt_inativacao IS NULL
+  AND ae.dt_liberacao IS NOT NULL
+ORDER BY ae.dt_liberacao, ae.nr_sequencia
+"""
+
+CONSULTA_DESCRICAO_ESPECIALIDADE = f"""
+SELECT em.ds_especialidade
+FROM {ESQUEMA}.especialidade_medica em
+WHERE em.cd_especialidade = :cd_especialidade
+"""
+
+CONSULTA_DESCRICAO_CID = f"""
+SELECT cd.ds_doenca
+FROM {ESQUEMA}.cid_doenca cd
+WHERE cd.cd_doenca = :cd_cid
+"""
