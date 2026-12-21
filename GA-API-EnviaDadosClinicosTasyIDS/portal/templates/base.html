@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Integração clínica{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <header>
+    <div class="marca">
+      <strong>Tasy → IDS</strong>
+      <span>Dados clínicos</span>
+    </div>
+    {% if csrf %}
+    <nav>
+      <a class="{% if pagina == 'pacientes' %}ativo{% endif %}" href="{{ url_for('pacientes') }}">Pacientes</a>
+      <a class="{% if pagina == 'medicos' or pagina == 'medico_novo' or pagina == 'medico_editar' %}ativo{% endif %}" href="{{ url_for('medicos') }}">Médicos</a>
+      <a class="{% if pagina == 'integrar' %}ativo{% endif %}" href="{{ url_for('integrar') }}">Integrar um paciente</a>
+      <a class="{% if pagina == 'logs' %}ativo{% endif %}" href="{{ url_for('logs') }}">Logs</a>
+      <a href="{{ url_for('sair') }}">Sair</a>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% with mensagens = get_flashed_messages() %}
+      {% if mensagens %}
+        <ul class="avisos">
+          {% for mensagem in mensagens %}
+            <li>{{ mensagem }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

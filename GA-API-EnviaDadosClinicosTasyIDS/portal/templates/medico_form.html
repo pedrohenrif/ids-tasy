@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}{{ "Editar médico" if medico else "Novo médico" }}{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>{{ "Editar médico" if medico else "Novo médico" }}</h1>
+  <p>O código é o mesmo <code>CD_MEDICO_RESP</code> do atendimento no Tasy.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Código no Tasy
+      <input name="cd_medico" value="{{ medico.cd_medico if medico else '' }}" {% if medico %}readonly{% endif %} required>
+    </label>
+    <label>Nome
+      <input name="nm_medico" value="{{ medico.nm_medico if medico else '' }}" required>
+    </label>
+    <label>Usuário do IDS
+      <input name="usuario_ids" value="{{ medico.usuario_ids if medico else '' }}" required>
+    </label>
+    <label>Senha do IDS
+      <input name="senha_ids" type="password" placeholder="{{ 'Deixe em branco para manter a senha atual' if medico else '' }}" {% if not medico %}required{% endif %}>
+    </label>
+    <label>Ordem
+      <input name="nr_ordem" type="number" value="{{ medico.nr_ordem if medico else 1 }}">
+    </label>
+    <label class="linha">
+      <input name="ie_ativo" type="checkbox" value="1" {% if not medico or medico.ie_ativo %}checked{% endif %}>
+      Ativo
+    </label>
+    <button type="submit">Salvar</button>
+  </form>
+</section>
+{% endblock %}

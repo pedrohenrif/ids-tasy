@@ -14,6 +14,7 @@ Cada sessão está em um arquivo.
 | Extração do dia | [02-extracao-do-dia.md](02-extracao-do-dia.md) | Lê todos os atendimentos com alta no dia e guarda na fila. |
 | Gravação do dia | [03-gravacao-do-dia.md](03-gravacao-do-dia.md) | Percorre a fila por médico. Ainda não grava o dia inteiro. |
 | Médicos | [04-medicos.md](04-medicos.md) | Cadastro do acesso de cada médico no IDS e a ordem da gravação. |
+| Portal e ciclo | [09-portal-e-ciclo.md](09-portal-e-ciclo.md) | Extração a cada 10 minutos, cadastro no portal e integração de um paciente. |
 | Logs | [05-logs.md](05-logs.md) | Registro de cada execução e a limpeza depois de 30 dias. |
 | Preparação da VM | [06-preparacao-da-vm.md](06-preparacao-da-vm.md) | Banco, credenciais, relatório e o arquivo para subir o banco. |
 | Instalação no Ubuntu | [08-instalacao-ubuntu.md](08-instalacao-ubuntu.md) | Script que instala Python, PostgreSQL, Chrome e os dois ambientes na VM. |

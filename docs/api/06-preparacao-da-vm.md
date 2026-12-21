@@ -10,7 +10,7 @@ O `instalar.sh` cria esse banco e executa `fila/postgresql/dump_dados_clinicos.s
 ./venv/bin/python main.py fila
 ```
 
-O `credenciais.ini` fica na pasta da API e não entra no Git. As seções usadas são `ids`, `oracle`, `postgresql` e `gmail`. O modelo vazio está em `credenciais.exemplo.ini`. Na VM, o `instalar.sh` preenche a seção `postgresql` com o PostgreSQL local e mantém as outras seções.
+O `credenciais.ini` fica na pasta da API e não entra no Git. As seções usadas são `ids`, `oracle`, `postgresql`, `gmail` e `portal`. O modelo vazio está em `credenciais.exemplo.ini`. Na VM, o `instalar.sh` preenche a seção `postgresql` com o PostgreSQL local e mantém as outras seções.
 
 O relatório de extração, gravação e teste único sai pelo Gmail. Os destinatários ficam na primeira coluna de `email_destinatario.xlsx`, com o cabeçalho `E-mail`. Essa planilha também fica fora do Git. Sem endereço nessa coluna, a execução termina e o e-mail não sai.
 

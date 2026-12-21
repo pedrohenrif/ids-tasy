@@ -6,7 +6,9 @@ Lê no Tasy os atendimentos com alta no dia e guarda cada um na fila. Não abre 
 .\venv\Scripts\python.exe main.py extrair
 ```
 
-Entra na fila o atendimento que tem nota, receita ou encaminhamento liberado. O código do médico responsável (`CD_MEDICO_RESP`) fica gravado junto com o item.
+Entra na fila o atendimento que tem nota, receita ou encaminhamento liberado, e cujo médico responsável está ativo em `medicos_ids` com usuário e senha do IDS. O código do médico (`CD_MEDICO_RESP`) fica gravado junto com o item.
+
+Sem médico ativo, a extração não lê o Tasy. O ciclo de 10 minutos usa esta mesma regra: [09-portal-e-ciclo.md](09-portal-e-ciclo.md).
 
 Rodar de novo no mesmo dia atualiza o item que ainda está na fila. O atendimento que já está em gravação, gravado no IDS ou finalizado não é substituído.
 

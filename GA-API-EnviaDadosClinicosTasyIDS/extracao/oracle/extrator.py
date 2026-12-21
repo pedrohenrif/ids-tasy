@@ -6,17 +6,18 @@ import oracledb
 from configuracao.carregador_credenciais import CarregadorCredenciais
 from dominio.evolucao import Encaminhamento, EvolucaoClinica, Prescricao
 from extracao.oracle.consultas import (
-    CONSULTA_ATENDIMENTOS_DO_DIA,
     CONSULTA_ATENDIMENTOS_POR_NOME,
     CONSULTA_ATENDIMENTO_POR_NUMERO,
     CONSULTA_DESCRICAO_CID,
     CONSULTA_DESCRICAO_ESPECIALIDADE,
     CONSULTA_ENCAMINHAMENTOS_ATENDIMENTO,
     CONSULTA_EVOLUCOES_ATENDIMENTO,
+    CONSULTA_MEDICO_POR_NOME,
     CONSULTA_PACIENTE_ATENDIMENTO,
     CONSULTA_RECEITAS_ATENDIMENTO,
     CONSULTA_TEXTO_EVOLUCAO,
     CONSULTA_TEXTO_RECEITA,
+    consulta_atendimentos_do_dia,
 )
 from extracao.oracle.excecoes import ErroExtracaoOracle
 
@@ -33,12 +34,13 @@ class ExtratorOracle:
         self._catalogo_especialidade = None
         self._catalogo_cid = None
 
-    def extrair(self):
+    def extrair(self, codigos_medicos):
+        consulta, parametros = consulta_atendimentos_do_dia(codigos_medicos)
         self._conectar()
         try:
-            atendimentos = self._executar(CONSULTA_ATENDIMENTOS_DO_DIA)
+            atendimentos = self._executar(consulta, parametros)
             logging.info(
-                "Atendimentos com alta no dia: %s",
+                "Atendimentos com alta no dia dos médicos ativos: %s",
                 len(atendimentos),
             )
             evolucoes = []
@@ -47,6 +49,13 @@ class ExtratorOracle:
                 if evolucao:
                     evolucoes.append(evolucao)
             return evolucoes
+        finally:
+            self._desconectar()
+
+    def localizar_medico(self, nome):
+        self._conectar()
+        try:
+            return self._executar(CONSULTA_MEDICO_POR_NOME, {"nome": nome})
         finally:
             self._desconectar()
 

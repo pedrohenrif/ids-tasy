@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Integrar um paciente{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Integrar um paciente</h1>
+  <p>Use o número do atendimento no Tasy. Esta ação grava só esse paciente no IDS, com o usuário do médico dele.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Número do atendimento
+      <input name="atendimento" inputmode="numeric" required>
+    </label>
+    <button type="submit">Integrar este paciente</button>
+  </form>
+</section>
+{% if resultado %}
+<table>
+  <thead>
+    <tr>
+      <th>Atendimento</th>
+      <th>Paciente</th>
+      <th>Médico</th>
+      <th>Resultado</th>
+      <th>Detalhe</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for linha in resultado %}
+    <tr>
+      <td>{{ linha.atendimento }}</td>
+      <td>{{ linha.paciente }}</td>
+      <td>{{ linha.medico }}</td>
+      <td>{{ rotulos.get(linha.resultado, linha.resultado) }}</td>
+      <td>{{ linha.detalhe }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

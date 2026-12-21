@@ -6,6 +6,7 @@ venv/
 .venv/
 Logs/
 credenciais.ini
+seed_medicos.ini
 email_destinatario.xlsx
 *.txt
 !requirements.txt

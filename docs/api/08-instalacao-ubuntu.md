@@ -40,6 +40,8 @@ cd GA-API-EnviaDadosClinicosTasyIDS
 ./venv/bin/python main.py status
 ```
 
-`status` e `fila` não abrem o Chrome e não leem o Tasy. O cadastro dos médicos continua em [04-medicos.md](04-medicos.md). O primeiro atendimento de verdade continua em [01-teste-unico.md](01-teste-unico.md).
+`status` e `fila` não abrem o Chrome e não leem o Tasy. O cadastro dos médicos continua em [04-medicos.md](04-medicos.md). O portal e o ciclo estão em [09-portal-e-ciclo.md](09-portal-e-ciclo.md). O primeiro atendimento de verdade continua em [01-teste-unico.md](01-teste-unico.md).
+
+Depois de atualizar o código, rode de novo `sudo bash instalar.sh` para instalar o Flask no ambiente da API clínica. Preencha a seção `portal` do `credenciais.ini`.
 
 O Chrome usa a tela da sessão gráfica. Abra o terminal dentro da área de trabalho remota para o teste do paciente. Pelo SSH a instalação termina, e o Chrome não tem tela para abrir.

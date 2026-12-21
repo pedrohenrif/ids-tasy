@@ -3,12 +3,34 @@ ESQUEMA = "TASY"
 # DS_EVOLUCAO e DS_RECEITA são LONG. O Oracle não deixa os dois na mesma
 # consulta nem junto de JOIN, então o texto é lido à parte.
 
-CONSULTA_ATENDIMENTOS_DO_DIA = f"""
+CONSULTA_MEDICO_POR_NOME = f"""
+SELECT
+    m.cd_pessoa_fisica,
+    pf.nm_pessoa_fisica
+FROM {ESQUEMA}.medico m
+JOIN {ESQUEMA}.pessoa_fisica pf
+    ON pf.cd_pessoa_fisica = m.cd_pessoa_fisica
+WHERE UPPER(TRIM(pf.nm_pessoa_fisica)) = UPPER(TRIM(:nome))
+"""
+
+
+def consulta_atendimentos_do_dia(codigos_medicos):
+    """Alta do dia só dos médicos ativos com acesso ao IDS."""
+    codigos = [str(codigo).strip() for codigo in codigos_medicos if str(codigo).strip()]
+    if not codigos:
+        raise ValueError("A extração do dia pede ao menos um médico ativo.")
+    binds = ", ".join(f":medico_{indice}" for indice in range(len(codigos)))
+    consulta = f"""
 SELECT ap.nr_atendimento
 FROM {ESQUEMA}.atendimento_paciente ap
 WHERE ap.dt_alta >= TRUNC(SYSDATE)
   AND ap.dt_alta < TRUNC(SYSDATE) + 1
+  AND TO_CHAR(ap.cd_medico_resp) IN ({binds})
 """
+    parametros = {
+        f"medico_{indice}": codigo for indice, codigo in enumerate(codigos)
+    }
+    return consulta, parametros
 
 CONSULTA_ATENDIMENTO_POR_NUMERO = f"""
 SELECT ap.nr_atendimento

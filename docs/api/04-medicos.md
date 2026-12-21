@@ -14,4 +14,6 @@ INSERT INTO medicos_ids (
 
 `nr_ordem` define a sequência. O menor número entra primeiro. `ie_ativo` vem verdadeiro. Para tirar um médico da sequência sem apagar o cadastro, grave `ie_ativo` como falso.
 
-Sem esta linha, o atendimento desse médico não entra no IDS. O teste único e a gravação do dia registram o erro e seguem.
+O portal também cadastra, ativa e desativa o médico: [09-portal-e-ciclo.md](09-portal-e-ciclo.md).
+
+A extração do dia só lê os médicos ativos com usuário e senha. Sem esta linha, o atendimento desse médico não entra na fila do ciclo. O teste de um paciente registra o erro e não abre o IDS.

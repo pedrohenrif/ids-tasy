@@ -9,6 +9,7 @@ SECOES = {
     "oracle": ("usuario", "senha", "host", "port", "service_name"),
     "postgresql": ("usuario", "senha", "host", "port", "dbname"),
     "gmail": ("email_remetente", "senha_remetente"),
+    "portal": ("usuario", "senha"),
 }
 
 
@@ -36,6 +37,8 @@ class Orquestrador:
         logging.info("Critério atual da busca: nome e data de nascimento.")
         logging.info("Fila PostgreSQL exclusiva: dados_clinicos_tasy_ids.")
         logging.info("A gravação no IDS usa o usuário do médico cadastrado em medicos_ids.")
+        logging.info("A extração do dia lê só os médicos ativos com acesso ao IDS.")
+        logging.info("O ciclo de 10 minutos só extrai. A gravação do dia continua bloqueada.")
 
     def login(self):
         from ids.sessao import SessaoIds
@@ -62,10 +65,17 @@ class Orquestrador:
         from mapeamento.de_para import DeParaClinico
 
         self.linhas_relatorio = []
-        evolucoes = ExtratorOracle(self.diretorio_credenciais).extrair()
-        de_para = DeParaClinico()
         repositorio = RepositorioFila(self.diretorio_credenciais)
         repositorio.garantir_estrutura()
+        codigos = repositorio.codigos_medicos_ativos()
+        if not codigos:
+            logging.info(
+                "Nenhum médico ativo com acesso ao IDS. A extração não leu o Tasy."
+            )
+            return []
+        logging.info("Médicos ativos na extração: %s", len(codigos))
+        evolucoes = ExtratorOracle(self.diretorio_credenciais).extrair(codigos)
+        de_para = DeParaClinico()
         inseridas = atualizadas = mantidas = 0
         for evolucao in evolucoes:
             situacao = repositorio.registrar(de_para.traduzir(evolucao))
@@ -126,13 +136,28 @@ class Orquestrador:
         repositorio = RepositorioFila(self.diretorio_credenciais)
         repositorio.garantir_estrutura()
         situacao = repositorio.registrar(evolucao)
-        self.linhas_relatorio.append(_linha_relatorio(evolucao, situacao))
         if situacao == "mantida":
             logging.info(
                 "Atendimento %s já foi integrado. A gravação no IDS não será repetida.",
                 evolucao.chave_origem,
             )
+            self.linhas_relatorio.append(_linha_relatorio(evolucao, situacao))
             return
+        motivo = self._motivo_medico(repositorio, evolucao)
+        if motivo:
+            item = self._item_da_chave(repositorio, evolucao.chave_origem)
+            if item:
+                from dominio.status import ERRO
+
+                repositorio.marcar(item["id"], ERRO, motivo)
+            logging.error(
+                "Atendimento %s não entra no IDS. %s",
+                evolucao.chave_origem,
+                motivo,
+            )
+            self.linhas_relatorio.append(_linha_relatorio(evolucao, "erro", motivo))
+            return
+        self.linhas_relatorio.append(_linha_relatorio(evolucao, situacao))
         logging.info("Integrando apenas o atendimento %s.", evolucao.chave_origem)
         self.consumir(chave=evolucao.chave_origem, permitir_gravacao=True)
 
@@ -361,6 +386,88 @@ class Orquestrador:
         self.linhas_relatorio.append(
             _linha_relatorio(evolucao, status_gravado, "", medico)
         )
+
+    def semear_medicos(self, caminho_seed):
+        import configparser
+
+        from extracao.oracle.extrator import ExtratorOracle
+        from fila.postgresql.repositorio_fila import RepositorioFila
+
+        if not os.path.isfile(caminho_seed):
+            raise FileNotFoundError(
+                f'Arquivo de seed não encontrado: "{caminho_seed}". '
+                "Use seed_medicos.exemplo.ini."
+            )
+        config = configparser.ConfigParser(interpolation=None)
+        if not config.read(caminho_seed, encoding="utf-8"):
+            raise ValueError(f'Não foi possível ler "{caminho_seed}".')
+
+        repositorio = RepositorioFila(self.diretorio_credenciais)
+        repositorio.garantir_estrutura()
+        extrator = ExtratorOracle(self.diretorio_credenciais)
+        gravados = 0
+        for secao in config.sections():
+            nome = config.get(secao, "nome", fallback="").strip()
+            usuario = config.get(secao, "usuario_ids", fallback="").strip()
+            senha = config.get(secao, "senha_ids", fallback="")
+            codigo = config.get(secao, "cd_medico", fallback="").strip()
+            ordem = config.get(secao, "nr_ordem", fallback="1").strip() or "1"
+            ativo = config.get(secao, "ie_ativo", fallback="true").strip().lower()
+            if not nome or not usuario or not senha:
+                raise ValueError(
+                    f"A seção [{secao}] precisa de nome, usuario_ids e senha_ids."
+                )
+            if not codigo:
+                encontrados = extrator.localizar_medico(nome)
+                if not encontrados:
+                    raise ValueError(
+                        f'Nenhum médico no Tasy com o nome "{nome}".'
+                    )
+                if len(encontrados) > 1:
+                    codigos = ", ".join(
+                        str(item["cd_pessoa_fisica"]) for item in encontrados
+                    )
+                    raise ValueError(
+                        f'Há mais de um médico com o nome "{nome}": {codigos}.'
+                    )
+                codigo = str(encontrados[0]["cd_pessoa_fisica"]).strip()
+                nome_tasy = str(encontrados[0]["nm_pessoa_fisica"] or "").strip()
+                if nome_tasy:
+                    nome = nome_tasy
+            repositorio.salvar_medico(
+                {
+                    "cd_medico": codigo,
+                    "nm_medico": nome,
+                    "usuario_ids": usuario,
+                    "senha_ids": senha,
+                    "nr_ordem": ordem,
+                    "ie_ativo": ativo in ("1", "true", "sim", "s", "yes"),
+                }
+            )
+            gravados += 1
+            logging.info("Seed gravou o médico %s, código %s.", nome, codigo)
+        logging.info("Médicos gravados pelo seed: %s", gravados)
+        return gravados
+
+    def _motivo_medico(self, repositorio, evolucao):
+        from dominio.medicos import motivo_sem_acesso
+
+        medicos = {
+            medico["cd_medico"]: medico for medico in repositorio.listar_medicos()
+        }
+        codigo = evolucao.cd_medico or ""
+        return motivo_sem_acesso(
+            {
+                "cd_medico": codigo,
+                "medico": medicos.get(codigo),
+            }
+        )
+
+    def _item_da_chave(self, repositorio, chave):
+        for item in repositorio.listar_para_ids():
+            if item["evolucao"].chave_origem == str(chave):
+                return item
+        return None
 
     def _salvar_falha(self, sessao):
         self._salvar_tela(sessao, "falha_ids.png")

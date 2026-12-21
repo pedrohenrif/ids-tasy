@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Médicos{% endblock %}
+{% block conteudo %}
+<section class="cabeca">
+  <div>
+    <h1>Médicos</h1>
+    <p>Só o médico ativo, com usuário e senha do IDS, entra na extração e na gravação.</p>
+  </div>
+  <a class="botao" href="{{ url_for('medico_novo') }}">Novo médico</a>
+</section>
+<table>
+  <thead>
+    <tr>
+      <th>Ordem</th>
+      <th>Código Tasy</th>
+      <th>Nome</th>
+      <th>Usuário IDS</th>
+      <th>Situação</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for medico in medicos %}
+    <tr>
+      <td>{{ medico.nr_ordem }}</td>
+      <td>{{ medico.cd_medico }}</td>
+      <td>{{ medico.nm_medico }}</td>
+      <td>{{ medico.usuario_ids }}</td>
+      <td>{{ "Ativo" if medico.ie_ativo else "Inativo" }}</td>
+      <td class="acoes">
+        <a href="{{ url_for('medico_editar', cd_medico=medico.cd_medico) }}">Editar</a>
+        <form method="post" action="{{ url_for('medico_ativo', cd_medico=medico.cd_medico) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="ie_ativo" value="{{ 0 if medico.ie_ativo else 1 }}">
+          <button type="submit">{{ "Desativar" if medico.ie_ativo else "Ativar" }}</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">Nenhum médico cadastrado.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

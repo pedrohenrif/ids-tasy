@@ -13,7 +13,19 @@ DIRETORIO_RAIZ = os.path.dirname(os.path.abspath(__file__))
 DIRETORIO_CREDENCIAIS = os.path.join(DIRETORIO_RAIZ, "credenciais.ini")
 DIRETORIO_LOGS = os.path.join(DIRETORIO_RAIZ, "Logs")
 DIRETORIO_PLANILHA_EMAIL = os.path.join(DIRETORIO_RAIZ, "email_destinatario.xlsx")
-COMANDOS = ("status", "login", "fila", "extrair", "consumir", "localizar", "mapear", "paciente")
+COMANDOS = (
+    "status",
+    "login",
+    "fila",
+    "extrair",
+    "consumir",
+    "localizar",
+    "mapear",
+    "paciente",
+    "ciclo",
+    "portal",
+    "semear",
+)
 ETAPAS_RELATORIO = {
     "extrair": "Extração dos dados clínicos do Tasy",
     "consumir": "Gravação dos dados clínicos no IDS",
@@ -56,6 +68,17 @@ def main():
                 data_texto = partes.pop()
             nome = " ".join(partes).strip()
             orquestrador.mapear(nome, data_texto)
+        elif comando == "ciclo":
+            from agendador import executar_ciclo
+
+            executar_ciclo(DIRETORIO_CREDENCIAIS, DIRETORIO_LOGS)
+        elif comando == "portal":
+            from portal.aplicativo import iniciar_portal
+
+            iniciar_portal(DIRETORIO_CREDENCIAIS, DIRETORIO_LOGS)
+        elif comando == "semear":
+            caminho = os.path.join(DIRETORIO_RAIZ, "seed_medicos.ini")
+            orquestrador.semear_medicos(caminho)
         elif comando == "paciente":
             partes = sys.argv[2:]
             if not partes:

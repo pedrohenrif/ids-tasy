@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block titulo %}Pacientes{% endblock %}
+{% block conteudo %}
+<section class="cabeca">
+  <div>
+    <h1>Pacientes</h1>
+    <p>A fila guarda o atendimento, o médico e o momento de cada etapa. Abra a seta para ver o conteúdo e o detalhe da integração.</p>
+  </div>
+  <form method="post" action="{{ url_for('extrair') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">Extrair agora</button>
+  </form>
+</section>
+
+<section class="resumo">
+  <a href="{{ url_for('pacientes') }}"><strong>{{ resumo.total }}</strong><span>Total</span></a>
+  <a href="{{ url_for('pacientes', status='extraido') }}"><strong>{{ resumo.extraido }}</strong><span>Aguardando</span></a>
+  <a href="{{ url_for('pacientes', status='gravado_ids') }}"><strong>{{ resumo.gravado_ids }}</strong><span>Gravados no IDS</span></a>
+  <a href="{{ url_for('pacientes', status='erro') }}"><strong>{{ resumo.erro }}</strong><span>Com erro</span></a>
+</section>
+
+<form class="filtros" method="get">
+  <label>Paciente ou atendimento
+    <input name="busca" value="{{ filtros.busca }}" placeholder="Nome ou número">
+  </label>
+  <label>Médico
+    <select name="medico">
+      <option value="">Todos</option>
+      <option value="sem" {% if filtros.medico == 'sem' %}selected{% endif %}>Sem médico</option>
+      {% for medico in medicos %}
+        <option value="{{ medico.cd_medico }}" {% if filtros.medico == medico.cd_medico %}selected{% endif %}>{{ medico.nm_medico }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Situação
+    <select name="status">
+      <option value="">Todas</option>
+      {% for codigo, rotulo in rotulos.items() %}
+        <option value="{{ codigo }}" {% if filtros.status == codigo %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Atendimento de
+    <input type="date" name="data_de" value="{{ filtros.data_de_texto }}">
+  </label>
+  <label>Atendimento até
+    <input type="date" name="data_ate" value="{{ filtros.data_ate_texto }}">
+  </label>
+  <label>Atualizado de
+    <input type="date" name="integrado_de" value="{{ filtros.integrado_de_texto }}">
+  </label>
+  <label>Atualizado até
+    <input type="date" name="integrado_ate" value="{{ filtros.integrado_ate_texto }}">
+  </label>
+  <div class="acoes-filtro">
+    <button type="submit">Filtrar</button>
+    <a href="{{ url_for('pacientes') }}">Limpar</a>
+  </div>
+</form>
+
+<div class="lista">
+  <div class="lista-cabeca">
+    <span></span>
+    <span>Atendimento</span>
+    <span>Paciente</span>
+    <span>Médico</span>
+    <span>Atendimento</span>
+    <span>Situação</span>
+    <span>Integrado em</span>
+  </div>
+  {% for item in itens %}
+  <details class="paciente">
+    <summary>
+      <span class="seta" aria-hidden="true"></span>
+      <span>{{ item.atendimento }}</span>
+      <span>{{ item.paciente }}</span>
+      <span>{{ item.medico or "Sem médico" }}</span>
+      <span>{{ dia(item.data) }}</span>
+      <span class="selo {{ item.status }}">{{ rotulos.get(item.status, item.status) }}</span>
+      <span>{{ quando(item.integrado) }}</span>
+    </summary>
+    <div class="painel">
+      <section>
+        <h2>Identificação</h2>
+        <dl>
+          <div><dt>Atendimento</dt><dd>{{ item.atendimento }}</dd></div>
+          <div><dt>Paciente</dt><dd>{{ item.paciente }}</dd></div>
+          <div><dt>Nascimento</dt><dd>{{ dia(item.nascimento) }}</dd></div>
+          <div><dt>Data do atendimento</dt><dd>{{ dia(item.data) }}</dd></div>
+          <div><dt>Médico</dt><dd>{{ item.medico or "Sem médico" }}</dd></div>
+          <div><dt>Código do médico</dt><dd>{{ item.cd_medico or "—" }}</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h2>Fila</h2>
+        <dl>
+          <div><dt>Situação</dt><dd>{{ rotulos.get(item.status, item.status) }}</dd></div>
+          <div><dt>Entrou na fila</dt><dd>{{ quando(item.extraido) }}</dd></div>
+          <div><dt>Última atualização</dt><dd>{{ quando(item.atualizado) }}</dd></div>
+          <div><dt>Integrado em</dt><dd>{{ quando(item.integrado) }}</dd></div>
+          <div class="largo"><dt>Detalhe</dt><dd>{{ item.erro or "Sem erro registrado." }}</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h2>Nota clínica</h2>
+        <pre>{{ texto_legivel(item.conduta) or "Sem nota na fila." }}</pre>
+      </section>
+      <section>
+        <h2>Prescrições</h2>
+        {% if item.prescricoes %}
+          {% for receita in item.prescricoes %}
+            <pre>{{ texto_legivel(receita) }}</pre>
+          {% endfor %}
+        {% else %}
+          <p>Nenhuma receita liberada neste atendimento.</p>
+        {% endif %}
+      </section>
+      <section>
+        <h2>Encaminhamentos</h2>
+        {% if item.encaminhamentos %}
+          {% for encaminhamento in item.encaminhamentos %}
+            <dl>
+              <div><dt>Especialidade</dt><dd>{{ encaminhamento.especialidade or "—" }}</dd></div>
+              <div><dt>CID</dt><dd>{{ encaminhamento.cid or "—" }}</dd></div>
+              <div class="largo"><dt>Justificativa</dt><dd>{{ texto_legivel(encaminhamento.justificativa) or "—" }}</dd></div>
+            </dl>
+          {% endfor %}
+        {% else %}
+          <p>Nenhum encaminhamento liberado neste atendimento.</p>
+        {% endif %}
+      </section>
+    </div>
+  </details>
+  {% else %}
+  <p class="vazio">Nenhum paciente com esses filtros.</p>
+  {% endfor %}
+</div>
+<p class="rodape-lista">{{ itens|length }} paciente(s) nesta consulta.</p>
+{% endblock %}
