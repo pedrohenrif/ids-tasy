@@ -12,10 +12,16 @@ Na VM:
 ./venv/bin/python main.py ciclo
 ```
 
-O portal fica na rede da VM, na porta 8080:
+O site fica na pasta `site-dados-clinicos`, separado da API. Na rede da VM ele abre na porta 8080:
 
 ```bash
 ./venv/bin/python main.py portal
+```
+
+O mesmo site também sobe pela pasta própria, com o Python da API clínica:
+
+```bash
+../envia-dados-clinicos/venv/bin/python iniciar.py
 ```
 
 O acesso está na seção `portal` do `credenciais.ini`. Pelo navegador de outro computador da rede, use o IP da VM e a porta 8080.
@@ -24,7 +30,7 @@ No portal dá para:
 
 - ver os pacientes da fila, com situação, médico e o horário em que foram integrados
 - filtrar por nome, atendimento, médico, situação e datas
-- abrir a seta do paciente e ver a fila, a nota, a receita e o encaminhamento
+- abrir a seta do paciente e ver a fila, a nota, a receita, os exames e o encaminhamento
 - consultar os logs das execuções
 - cadastrar um médico, com o código do Tasy, o usuário e a senha do IDS
 - ativar ou desativar o médico

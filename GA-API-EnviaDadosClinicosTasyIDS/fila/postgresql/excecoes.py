@@ -1,2 +1,0 @@
-class ErroGerenciadorPostgre(Exception):
-    pass

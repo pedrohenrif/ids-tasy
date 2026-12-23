@@ -4,8 +4,8 @@ As duas APIs sobem juntas. O script da raiz instala Python, PostgreSQL, Google C
 
 Os bancos ficam separados:
 
-- `dados_clinicos_tasy_ids` para `GA-API-EnviaDadosClinicosTasyIDS`
-- `policlinica_tasy_ids` para `GA-API-ExtraiDadosPacienteIDS`
+- `dados_clinicos_tasy_ids` para `envia-dados-clinicos`
+- `policlinica_tasy_ids` para `extrai-dados-paciente`
 
 O script não apaga banco, não extrai o dia e não grava consulta no IDS.
 
@@ -36,7 +36,7 @@ Preencha `ids`, `oracle` e `gmail` nos dois `credenciais.ini`. O Oracle do Tasy 
 Na pasta da API clínica:
 
 ```bash
-cd GA-API-EnviaDadosClinicosTasyIDS
+cd envia-dados-clinicos
 ./venv/bin/python main.py status
 ```
 

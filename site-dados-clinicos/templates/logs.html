@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block titulo %}Logs{% endblock %}
+{% block conteudo %}
+<section class="cabeca">
+  <div>
+    <h1>Logs</h1>
+    <p>Cada execução fica registrada aqui. O arquivo em Logs guarda o detalhe. Esta lista não mostra texto clínico.</p>
+  </div>
+</section>
+<form class="filtros" method="get">
+  <label>Comando
+    <select name="comando">
+      <option value="">Todos</option>
+      {% for comando in ["status", "fila", "extrair", "consumir", "exames", "paciente", "ciclo", "portal", "semear", "login", "localizar", "mapear"] %}
+        <option value="{{ comando }}" {% if filtros.comando == comando %}selected{% endif %}>{{ comando }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Situação
+    <select name="status">
+      <option value="">Todas</option>
+      <option value="ok" {% if filtros.status == "ok" %}selected{% endif %}>ok</option>
+      <option value="erro" {% if filtros.status == "erro" %}selected{% endif %}>erro</option>
+    </select>
+  </label>
+  <label>De
+    <input type="date" name="data_de" value="{{ filtros.data_de_texto }}">
+  </label>
+  <label>Até
+    <input type="date" name="data_ate" value="{{ filtros.data_ate_texto }}">
+  </label>
+  <div class="acoes-filtro">
+    <button type="submit">Filtrar</button>
+    <a href="{{ url_for('logs') }}">Limpar</a>
+  </div>
+</form>
+<div class="lista">
+  <div class="lista-cabeca logs">
+    <span></span>
+    <span>Início</span>
+    <span>Comando</span>
+    <span>Situação</span>
+    <span>Duração</span>
+    <span>Arquivo</span>
+  </div>
+  {% for item in itens %}
+  <details class="paciente log">
+    <summary>
+      <span class="seta" aria-hidden="true"></span>
+      <span>{{ quando(item.inicio) }}</span>
+      <span>{{ item.comando }}</span>
+      <span class="selo {{ item.status }}">{{ item.status }}</span>
+      <span>{{ item.duracao if item.duracao is not none else "—" }} s</span>
+      <span>{{ item.arquivo or "—" }}</span>
+    </summary>
+    <div class="painel">
+      <dl>
+        <div><dt>Processo</dt><dd>{{ item.processo }}</dd></div>
+        <div><dt>Versão</dt><dd>{{ item.versao or "—" }}</dd></div>
+        <div><dt>Início</dt><dd>{{ quando(item.inicio) }}</dd></div>
+        <div><dt>Fim</dt><dd>{{ quando(item.fim) }}</dd></div>
+        <div class="largo"><dt>Erro</dt><dd>{{ item.erro or "Sem erro." }}</dd></div>
+      </dl>
+    </div>
+  </details>
+  {% else %}
+  <p class="vazio">Nenhum log com esses filtros.</p>
+  {% endfor %}
+</div>
+{% endblock %}

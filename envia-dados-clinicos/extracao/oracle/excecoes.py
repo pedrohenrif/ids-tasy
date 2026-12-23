@@ -1,0 +1,2 @@
+class ErroExtracaoOracle(Exception):
+    pass

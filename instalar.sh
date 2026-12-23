@@ -11,8 +11,8 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 RAIZ="$(cd "$(dirname "$0")" && pwd)"
-CLINICO="$RAIZ/GA-API-EnviaDadosClinicosTasyIDS"
-AGENDA="$RAIZ/GA-API-ExtraiDadosPacienteIDS"
+CLINICO="$RAIZ/envia-dados-clinicos"
+AGENDA="$RAIZ/extrai-dados-paciente"
 APP_USER="${SUDO_USER:-}"
 
 if [ -z "$APP_USER" ] || [ "$APP_USER" = "root" ]; then

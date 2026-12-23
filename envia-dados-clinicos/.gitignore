@@ -1,0 +1,11 @@
+__pycache__/
+.idea/
+.vscode/
+venv/
+.venv/
+Logs/
+*.txt
+!requirements.txt
+credenciais.ini
+seed_medicos.ini
+email_destinatario.xlsx

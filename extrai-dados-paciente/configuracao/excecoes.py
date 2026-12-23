@@ -1,0 +1,2 @@
+class ErroConfigParser(Exception):
+    pass
